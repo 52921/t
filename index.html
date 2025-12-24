@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADHYAN SARTHAK | TITAN OS v6.0</title>
+    <style>
+        :root {
+            --neon-blue: #00f2ff;
+            --neon-purple: #bc13fe;
+            --neon-green: #39ff14;
+            --glass-bg: rgba(0, 0, 0, 0.95);
+        }
+
+        /* --- SECURITY LOCK STYLES --- */
+        #lock-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 999999; display: flex; 
+            justify-content: center; align-items: center; flex-direction: column;
+            font-family: 'Orbitron', sans-serif;
+        }
+        .lock-box {
+            text-align: center; padding: 40px; border: 2px solid var(--neon-blue);
+            border-radius: 20px; box-shadow: 0 0 30px var(--neon-blue);
+        }
+        #pass-input {
+            background: transparent; border: none; border-bottom: 2px solid var(--neon-purple);
+            color: white; font-size: 2rem; text-align: center; width: 150px; outline: none;
+            margin: 20px 0; font-family: 'Orbitron';
+        }
+        .unlock-btn {
+            padding: 10px 30px; border-radius: 20px; border: 1px solid var(--neon-purple);
+            background: rgba(188, 19, 254, 0.2); color: white; cursor: pointer; font-family: 'Orbitron';
+        }
+
+        /* --- YOUR ORIGINAL v6.0 STYLES --- */
+        body {
+            font-family: 'Orbitron', sans-serif;
+            background: #000 url('https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=2000') no-repeat center center fixed;
+            background-size: cover;
+            color: white; margin: 0; padding: 10px; overflow-x: hidden;
+        }
+
+        #main-content { display: none; } /* Hidden until password is correct */
+
+        .controls { position: fixed; top: 15px; left: 15px; z-index: 10000; display: flex; flex-direction: column; gap: 10px; }
+        .btn-ui {
+            padding: 10px 20px; border-radius: 30px; border: 2px solid var(--neon-blue);
+            background: var(--glass-bg); color: var(--neon-blue); font-weight: 900;
+            cursor: pointer; box-shadow: 0 0 15px var(--neon-blue); transition: 0.3s; font-size: 0.7rem;
+        }
+        .btn-ui:hover { background: var(--neon-blue); color: #000; box-shadow: 0 0 30px var(--neon-blue); }
+
+        .os-wrapper {
+            max-width: 1400px; margin: 100px auto 20px auto;
+            background: var(--glass-bg); backdrop-filter: blur(30px);
+            border-radius: 40px; padding: 30px; border: 1px solid rgba(0, 242, 255, 0.3);
+            box-shadow: 0 0 50px rgba(0,0,0,1);
+        }
+
+        .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 25px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px; }
+        .profile-pic { width: 110px; height: 110px; border-radius: 20px; border: 3px solid var(--neon-purple); box-shadow: 0 0 20px var(--neon-purple); overflow: hidden; background: #000; transform: rotate(-3deg); }
+        .sys-info { text-align: right; color: var(--neon-green); font-size: 0.7rem; line-height: 1.5; }
+
+        .ai-shell { margin-bottom: 30px; position: relative; }
+        .shul-ai-bar {
+            width: 100%; padding: 25px; background: rgba(0,0,0,0.8);
+            border: 2px solid var(--neon-blue); border-radius: 15px;
+            text-align: center; cursor: pointer; color: var(--neon-blue);
+            font-weight: 900; letter-spacing: 8px; font-size: 1.4rem;
+            transition: 0.4s; position: relative; overflow: hidden;
+        }
+        .shul-ai-bar::before {
+            content: ""; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 242, 255, 0.2), transparent);
+            animation: sweep 3s infinite;
+        }
+        @keyframes sweep { 0% { left: -100%; } 100% { left: 100%; } }
+
+        .mega-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .god-card { background: rgba(255,255,255,0.03); padding: 20px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.1); }
+        .god-card h3 { color: var(--neon-blue); font-size: 0.9rem; margin-top: 0; border-left: 4px solid var(--neon-purple); padding-left: 10px; margin-bottom: 20px; }
+
+        .cal-ctrl { display: flex; justify-content: space-between; margin-bottom: 15px; align-items: center; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+        .day-label { font-size: 0.6rem; color: var(--neon-purple); font-weight: 900; text-align: center; }
+        .date-tile { padding: 10px 0; text-align: center; font-size: 0.75rem; background: rgba(255,255,255,0.05); border-radius: 5px; cursor: pointer; }
+        .date-tile.active { background: var(--neon-blue); color: black; font-weight: 900; box-shadow: 0 0 15px var(--neon-blue); }
+
+        .playlist { display: flex; flex-direction: column; gap: 8px; }
+        .track { background: rgba(188, 19, 254, 0.1); border: 1px solid var(--neon-purple); padding: 10px; border-radius: 10px; font-size: 0.7rem; cursor: pointer; transition: 0.2s; }
+        .track:hover { background: var(--neon-purple); }
+        audio { width: 100%; filter: invert(1) hue-rotate(180deg); margin-top: 10px; height: 35px; }
+
+        .task-terminal { background: #000; border: 1px solid var(--neon-green); padding: 15px; border-radius: 10px; height: 180px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 0.75rem; color: var(--neon-green); }
+        .task-entry { margin-bottom: 5px; display: flex; justify-content: space-between; }
+        .task-entry span:last-child { color: red; cursor: pointer; font-weight: bold; }
+
+        .vault-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .app-link { text-decoration: none; color: white; background: rgba(255,255,255,0.05); padding: 15px 5px; border-radius: 10px; text-align: center; font-size: 0.7rem; font-weight: 900; border: 1px solid rgba(255,255,255,0.1); transition: 0.3s; }
+        .app-link:hover { background: white; color: black; box-shadow: 0 0 20px white; }
+
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div id="lock-screen">
+    <div class="lock-box">
+        <h2 style="color:var(--neon-blue); letter-spacing:5px;">ENTER ACCESS CODE</h2>
+        <input type="password" id="pass-input" placeholder="****" maxlength="4">
+        <br>
+        <button class="unlock-btn" onclick="validate()">UNLOCK SYSTEM</button>
+        <p id="error" style="color:red; font-size:0.7rem; margin-top:10px;"></p>
+    </div>
+</div>
+
+<div id="main-content">
+    <div class="controls">
+        <button class="btn-ui" onclick="downloadOS()">📥 CORE DOWNLOAD</button>
+        <div style="background:var(--glass-bg); padding:10px; border-radius:15px; border:1px dashed var(--neon-purple);">
+            <label for="img-input" style="cursor:pointer; font-size: 0.6rem; color: var(--neon-blue);">📁 SCAN PROFILE ID</label>
+            <input type="file" id="img-input" accept="image/*" style="display:none;" onchange="savePhoto(this)">
+        </div>
+    </div>
+
+    <div class="os-wrapper">
+        <div class="header">
+            <div style="display:flex; gap:20px; align-items:center;">
+                <div id="profile-box" class="profile-pic">ID</div>
+                <div>
+                    <h1 style="margin:0; font-size: 1.8rem; letter-spacing: 3px;">ADHYAN SARTHAK</h1>
+                    <p id="live-date" style="margin:0; color:var(--neon-purple); font-size: 0.9rem;"></p>
+                </div>
+            </div>
+            <div class="sys-info">
+                <div id="live-clock" style="font-size: 2.5rem; color: var(--neon-blue); font-weight: 900;">00:00</div>
+                LOC: PATNA, IN | STATUS: ALPHA<br>
+                TEMP: 22°C | CPU: 14%
+            </div>
+        </div>
+
+        <div class="ai-shell">
+            <div class="shul-ai-bar" onclick="window.open('https://www.google.com')">
+                SHUL AI 2.0 // NEURAL LINK ONLINE
+            </div>
+        </div>
+
+        <div class="mega-grid">
+            <div class="god-card">
+                <div class="cal-ctrl">
+                    <button onclick="moveCal(-1)" class="btn-ui" style="padding:2px 10px;"><</button>
+                    <span id="cal-month-year" style="font-size:0.8rem; font-weight:900;"></span>
+                    <button onclick="moveCal(1)" class="btn-ui" style="padding:2px 10px;">></button>
+                </div>
+                <div class="cal-grid" id="cal-days"></div>
+            </div>
+
+            <div class="god-card">
+                <h3>📂 CORE PROTOCOLS</h3>
+                <input type="text" id="task-in" placeholder="TYPE COMMAND + ENTER..." style="width:90%; background:none; border:none; border-bottom:1px solid var(--neon-green); color:var(--neon-green); outline:none; font-family:'Courier New'; margin-bottom:15px;">
+                <div class="task-terminal" id="task-list"></div>
+            </div>
+
+            <div class="god-card">
+                <h3>🎵 SONIC SYSTEM</h3>
+                <div class="playlist">
+                    <div class="track" onclick="playSong('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3')">>> LOFI CODING SESSION</div>
+                    <div class="track" onclick="playSong('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3')">>> SHIV TANDAV MIX</div>
+                    <div class="track" onclick="playSong('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3')">>> CYBERPUNK 2077 BEATS</div>
+                </div>
+                <audio id="main-audio" controls></audio>
+            </div>
+
+            <div class="god-card">
+                <h3>🚀 THE VAULT</h3>
+                <div class="vault-grid">
+                    <a href="https://poki.com" target="_blank" class="app-link">POKI ARCADE</a>
+                    <a href="https://crazygames.com" target="_blank" class="app-link">CRAZY GAMES</a>
+                    <a href="https://52921.github.io/a/" target="_blank" class="app-link">PRIVATE HUB</a>
+                    <a href="https://youtube.com" target="_blank" class="app-link">YOUTUBE</a>
+                    <a href="https://discord.com" target="_blank" class="app-link">DISCORD</a>
+                    <a href="https://github.com" target="_blank" class="app-link">GITHUB</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- PASSWORD LOGIC ---
+    function validate() {
+        const p = document.getElementById('pass-input').value;
+        if(p === "5632") {
+            document.getElementById('lock-screen').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+            document.body.style.overflow = 'auto';
+            renderCal();
+        } else {
+            document.getElementById('error').innerText = "WRONG PIN. ACCESS DENIED.";
+            document.getElementById('pass-input').value = "";
+        }
+    }
+
+    // --- YOUR ORIGINAL v6.0 FUNCTIONS ---
+    let currentNav = 0;
+
+    function downloadOS() {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([document.documentElement.outerHTML], { type: 'text/html' }));
+        a.download = 'Adhyan_Titan_OS_v6_Locked.html';
+        a.click();
+    }
+
+    function savePhoto(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                localStorage.setItem('userPhoto', e.target.result);
+                location.reload();
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function playSong(url) {
+        const audio = document.getElementById('main-audio');
+        audio.src = url; audio.play();
+    }
+
+    function renderCal() {
+        const dt = new Date();
+        dt.setMonth(new Date().getMonth() + currentNav);
+        const month = dt.getMonth();
+        const year = dt.getFullYear();
+        document.getElementById('cal-month-year').innerText = dt.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const container = document.getElementById('cal-days');
+        container.innerHTML = '';
+        ['S','M','T','W','T','F','S'].forEach(d => container.innerHTML += `<div class="day-label">${d}</div>`);
+        for(let i=0; i<firstDay; i++) container.innerHTML += `<div></div>`;
+        for(let i=1; i<=daysInMonth; i++) {
+            const isToday = (i === new Date().getDate() && currentNav === 0);
+            container.innerHTML += `<div class="date-tile ${isToday ? 'active' : ''}">${i}</div>`;
+        }
+    }
+    function moveCal(dir) { currentNav += dir; renderCal(); }
+
+    const taskInput = document.getElementById('task-in');
+    taskInput.addEventListener('keypress', (e) => {
+        if(e.key === 'Enter' && taskInput.value.trim() !== "") {
+            addTask(taskInput.value);
+            taskInput.value = '';
+        }
+    });
+
+    function addTask(txt) {
+        const div = document.createElement('div');
+        div.className = 'task-entry';
+        div.innerHTML = `<span>> ${txt}</span><span onclick="this.parentElement.remove()">[X]</span>`;
+        document.getElementById('task-list').prepend(div);
+    }
+
+    window.onload = () => {
+        const savedImg = localStorage.getItem('userPhoto');
+        if (savedImg) document.getElementById('profile-box').innerHTML = `<img src="${savedImg}" style="width:100%; height:100%; object-fit:cover;">`;
+        
+        setInterval(() => {
+            const d = new Date();
+            document.getElementById('live-clock').innerText = d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+            document.getElementById('live-date').innerText = d.toLocaleDateString('en-IN', {weekday:'long', month:'long', day:'numeric'});
+        }, 1000);
+    };
+</script>
+</body>
+</html>
